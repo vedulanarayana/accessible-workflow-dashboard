@@ -5,25 +5,22 @@
   --text: #e6e6e6;
   --text-dim: #999999;
   --accent: #1d4ed8;
+  --focus-ring: #7cc4ff;
 
   --badge-pending-bg: #3a3a3a;
-  --badge-pending-text: #9a9a9a;
+  --badge-pending-text: #e5e5e5;
   --badge-running-bg: #1d4ed8;
   --badge-running-text: #ffffff;
   --badge-succeeded-bg: #15803d;
-  --badge-succeeded-text: #86efac;
+  --badge-succeeded-text: #ffffff;
   --badge-failed-bg: #b91c1c;
-  --badge-failed-text: #fca5a5;
+  --badge-failed-text: #ffffff;
   --badge-retrying-bg: #b45309;
-  --badge-retrying-text: #fde68a;
+  --badge-retrying-text: #ffffff;
 }
 
 * {
   box-sizing: border-box;
-}
-
-*:focus {
-  outline: none;
 }
 
 body {
@@ -38,6 +35,43 @@ body {
   min-height: 100vh;
 }
 
+/* --- accessibility utilities --- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+  border-radius: 0 0 4px 0;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- sidebar / nav --- */
 .sidebar {
   width: 200px;
   flex-shrink: 0;
@@ -54,20 +88,26 @@ body {
 }
 
 .sidebar-item {
+  display: block;
+  width: 100%;
+  text-align: left;
   padding: 0.6rem 1.25rem;
   color: var(--text-dim);
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  font: inherit;
   cursor: pointer;
-  font-size: 0.9rem;
 }
 
 .sidebar-item:hover {
   background: #22252d;
 }
 
-.sidebar-item.active {
+.sidebar-item[aria-current="page"] {
   color: var(--text);
   background: #22252d;
-  border-left: 2px solid var(--accent);
+  border-left-color: var(--accent);
 }
 
 .content {
@@ -101,86 +141,77 @@ body {
 .badge-failed { background: var(--badge-failed-bg); color: var(--badge-failed-text); }
 .badge-retrying { background: var(--badge-retrying-bg); color: var(--badge-retrying-text); }
 
-/* --- filter dropdown (custom, non-native) --- */
+/* --- status filter (native select) --- */
 .filter-wrap {
-  position: relative;
   margin-bottom: 1rem;
+}
+.filter-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 0.3rem;
+}
+.filter-select {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  font-size: 0.85rem;
   width: 220px;
 }
-.filter-trigger {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.5rem 0.75rem;
-  color: var(--text);
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-.filter-menu {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 0;
-  right: 0;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  z-index: 5;
-}
-.filter-option {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.85rem;
-  cursor: pointer;
-  color: var(--text-dim);
-}
-.filter-option:hover {
-  background: #22252d;
-  color: var(--text);
-}
 
-/* --- task grid (div-based "table") --- */
-.task-grid {
-  display: flex;
-  flex-direction: column;
+/* --- task table --- */
+table.task-table {
+  width: 100%;
+  border-collapse: collapse;
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
-}
-.task-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  padding: 0.65rem 1rem;
-  border-bottom: 1px solid var(--border);
   font-size: 0.85rem;
-  align-items: center;
 }
-.task-row.head {
+.task-table th,
+.task-table td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.task-table thead th {
   color: var(--text-dim);
   font-size: 0.75rem;
   text-transform: uppercase;
   background: var(--panel);
+  font-weight: 600;
 }
-.task-row:last-child {
+.task-table tbody tr:last-child td {
   border-bottom: none;
 }
+
+.task-name-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
 .retry-btn {
   display: inline-block;
   background: var(--accent);
-  color: white;
+  color: #ffffff;
+  border: none;
   padding: 0.3rem 0.7rem;
   border-radius: 4px;
   font-size: 0.8rem;
+  font-family: inherit;
   cursor: pointer;
-  width: fit-content;
 }
-.retry-btn.disabled {
-  background: #333;
-  color: #777;
+.retry-btn:disabled {
+  background: #333333;
+  color: #d4d4d4;
   cursor: default;
-}
-.task-name-btn {
-  color: var(--text);
-  cursor: pointer;
-  text-decoration: underline dotted;
 }
 
 /* --- DAG graph --- */
@@ -190,6 +221,9 @@ body {
   padding: 1rem;
   background: var(--panel);
   overflow-x: auto;
+}
+.dag-node {
+  cursor: pointer;
 }
 .dag-node-label {
   fill: var(--text);
@@ -204,7 +238,7 @@ body {
   stroke-width: 1.5;
 }
 
-/* --- modal (hand-rolled) --- */
+/* --- modal --- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -233,13 +267,19 @@ body {
   border: none;
   color: var(--text-dim);
   cursor: pointer;
-  font-size: 1rem;
   padding: 0.25rem;
 }
 .modal-title {
   margin: 0 0 1rem;
   font-size: 1.05rem;
   padding-right: 1.5rem;
+}
+.modal-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  border: none;
 }
 .history-list {
   list-style: none;

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 const OPTIONS = [
   { id: 'all', label: 'All statuses' },
   { id: 'pending', label: 'Pending' },
@@ -10,30 +8,23 @@ const OPTIONS = [
 ];
 
 export default function FilterDropdown({ value, onChange }) {
-  const [open, setOpen] = useState(false);
-  const current = OPTIONS.find((o) => o.id === value) || OPTIONS[0];
-
   return (
     <div className="filter-wrap">
-      <div className="filter-trigger" onClick={() => setOpen((o) => !o)}>
-        {current.label} {open ? '▲' : '▼'}
-      </div>
-      {open && (
-        <div className="filter-menu">
-          {OPTIONS.map((opt) => (
-            <div
-              key={opt.id}
-              className="filter-option"
-              onClick={() => {
-                onChange(opt.id);
-                setOpen(false);
-              }}
-            >
-              {opt.label}
-            </div>
-          ))}
-        </div>
-      )}
+      <label className="filter-label" htmlFor="status-filter">
+        Filter by status
+      </label>
+      <select
+        id="status-filter"
+        className="filter-select"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {OPTIONS.map((opt) => (
+          <option key={opt.id} value={opt.id}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

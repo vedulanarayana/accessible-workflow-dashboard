@@ -23,9 +23,22 @@ export default function DagGraph({ nodes, onOpenHistory }) {
   const width = levelCount * COL_WIDTH + NODE_W;
   const height = maxRows * ROW_HEIGHT + NODE_H;
 
+  const activate = (n) => onOpenHistory(n.id);
+  const handleKeyDown = (n) => (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      activate(n);
+    }
+  };
+
   return (
-    <div className="graph-wrap">
-      <svg width={width} height={height}>
+    <div
+      className="graph-wrap"
+      tabIndex={0}
+      role="region"
+      aria-label="DAG dependency graph, scrollable, use arrow keys or drag to scroll horizontally"
+    >
+      <svg width={width} height={height} role="presentation">
         {nodes.flatMap((n) =>
           n.dependencies.map((depId) => {
             const from = pos[depId];
@@ -47,12 +60,20 @@ export default function DagGraph({ nodes, onOpenHistory }) {
           const p = pos[n.id];
           if (!p) return null;
           return (
-            <g key={n.id} onClick={() => onOpenHistory(n.id)} style={{ cursor: 'pointer' }}>
+            <g
+              key={n.id}
+              className="dag-node"
+              role="button"
+              tabIndex={0}
+              aria-label={`Task ${n.name}, status ${n.state}, ${n.retry_count} retries. Activate to view retry history.`}
+              onClick={() => activate(n)}
+              onKeyDown={handleKeyDown(n)}
+            >
               <rect x={p.x} y={p.y} width={NODE_W} height={NODE_H} rx={6} fill={`var(--badge-${n.state}-bg)`} />
-              <text x={p.x + 10} y={p.y + 19} className="dag-node-label">
+              <text x={p.x + 10} y={p.y + 19} className="dag-node-label" aria-hidden="true">
                 {n.name}
               </text>
-              <text x={p.x + 10} y={p.y + 34} className="dag-node-sub">
+              <text x={p.x + 10} y={p.y + 34} className="dag-node-sub" aria-hidden="true">
                 {n.state} · retries: {n.retry_count}
               </text>
             </g>

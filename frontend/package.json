@@ -8,11 +8,12 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "audit:axe": "node scripts/audit-axe.mjs ../audit-before.json",
+    "audit:axe": "node scripts/audit-axe.mjs",
     "audit:keyboard": "node scripts/audit-keyboard.mjs",
     "audit:tree": "node scripts/audit-a11y-tree.mjs"
   },
   "dependencies": {
+    "focus-trap-react": "^12.0.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
