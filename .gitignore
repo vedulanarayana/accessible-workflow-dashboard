@@ -13,3 +13,4 @@ frontend/frontend_dist/
 # misc
 .DS_Store
 *.log
+frontend/audit-result.json

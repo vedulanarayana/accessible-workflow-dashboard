@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import TaskList from './components/TaskList';
 import DagGraph from './components/DagGraph';
@@ -11,6 +11,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('tasks');
   const [modalTaskId, setModalTaskId] = useState(null);
   const [modalHistory, setModalHistory] = useState([]);
+  const [announcement, setAnnouncement] = useState('');
+  const prevStatesRef = useRef({});
 
   useEffect(() => {
     getLatestWorkflow().then((res) => setWorkflowId(res.workflow_id));
@@ -33,6 +35,26 @@ export default function App() {
       clearInterval(interval);
     };
   }, [workflowId]);
+
+  useEffect(() => {
+    if (!data) return;
+    const prev = prevStatesRef.current;
+    const changed = [];
+    for (const node of data.nodes) {
+      const prevState = prev[node.id];
+      if (prevState !== undefined && prevState !== node.state) {
+        changed.push(`${node.name} is now ${node.state}`);
+      }
+    }
+    const nextStates = {};
+    data.nodes.forEach((n) => {
+      nextStates[n.id] = n.state;
+    });
+    prevStatesRef.current = nextStates;
+    if (changed.length > 0) {
+      setAnnouncement(changed.join('; '));
+    }
+  }, [data]);
 
   const handleRetry = useCallback(
     (taskId) => {
@@ -64,8 +86,14 @@ export default function App() {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {announcement}
+      </div>
       <Sidebar activeTab={activeTab} onSelect={setActiveTab} />
-      <div className="content">
+      <main className="content" id="main-content">
         <h1 className="page-title">Workflow Dashboard</h1>
         <div className="meta">
           {data
@@ -77,7 +105,7 @@ export default function App() {
         ) : (
           <DagGraph nodes={nodes} onOpenHistory={handleOpenHistory} />
         )}
-      </div>
+      </main>
       <RetryHistoryModal
         node={modalNode}
         history={modalHistory}

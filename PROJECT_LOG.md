@@ -15,3 +15,19 @@ Headline baseline numbers:
 - Zero `aria-live` regions — status changes announce nothing
 
 Day 2 fixes these in dependency order (semantic HTML → keyboard → ARIA → focus management → contrast), then re-runs the same tooling for the after-numbers.
+
+## Day 2 — Fix
+
+Fixed everything from Day 1 in the order the plan laid out. Sidebar tabs, the task-name link, and the "Retry" action became real `<button>`s; the status filter became a native `<select>`; the task list became a real `<table>` with headers; the main content area got a `<main>` landmark and a skip link. The DAG's SVG nodes got `role="button"` + `tabIndex` + `onKeyDown` for Enter/Space, since SVG doesn't get keyboard behavior for free. Added an `aria-live="polite"` region that announces real task status transitions. Installed `focus-trap-react` for the modal instead of hand-rolling focus management, and gave it a proper `role="dialog"`/`aria-modal`/`aria-labelledby` plus labeled icon buttons. Swapped the badge/button colors that failed contrast for ones verified against the real formula before applying them.
+
+Hit one real bug worth remembering: the first modal implementation conditionally *mounted* the focus trap only while open, which works in production but not in development — React's `StrictMode` double-invokes mount lifecycle on purpose to catch state bugs, and doing that to a freshly-activated focus trap immediately deactivates it, closing the modal right after it opens. Fixed by keeping the trap always mounted and toggling its `active` prop instead (hiding the dialog with `display:none` while inactive) — which is also the pattern the library is actually designed around.
+
+Re-ran the identical Day 1 tooling against the fixed app. Full comparison in [`AUDIT.md`](./AUDIT.md):
+- Lighthouse: 81 → **100/100**
+- axe-core violations: 12 → **0**
+- Keyboard-unreachable control types: 6 of 8 → **0 of 8**
+- Contrast failures: 5 of 13 → **0 of 11**
+- Non-semantic interactive elements: 6 → **0**
+- `aria-live` regions: 0 → **1**
+
+Day 3 adds automated regression coverage (jest-axe component tests, a Playwright keyboard-nav E2E test) wired into CI so none of this can silently regress.

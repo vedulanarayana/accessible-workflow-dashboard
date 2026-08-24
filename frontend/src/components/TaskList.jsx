@@ -9,38 +9,45 @@ export default function TaskList({ nodes, onRetry, onOpenHistory }) {
   return (
     <div>
       <FilterDropdown value={filter} onChange={setFilter} />
-      <div className="task-grid">
-        <div className="task-row head">
-          <div>Task</div>
-          <div>Status</div>
-          <div>Retries</div>
-          <div>Action</div>
-        </div>
-        {visible.map((node) => {
-          const retryDisabled = node.state === 'running' || node.state === 'retrying';
-          return (
-            <div className="task-row" key={node.id}>
-              <div>
-                <span className="task-name-btn" onClick={() => onOpenHistory(node.id)}>
-                  {node.name}
-                </span>
-              </div>
-              <div>
-                <StatusBadge state={node.state} />
-              </div>
-              <div>{node.retry_count}</div>
-              <div>
-                <div
-                  className={`retry-btn${retryDisabled ? ' disabled' : ''}`}
-                  onClick={() => !retryDisabled && onRetry(node.id)}
-                >
-                  Retry
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <table className="task-table">
+        <caption className="sr-only">Workflow tasks and their current status</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Status</th>
+            <th scope="col">Retries</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map((node) => {
+            const retryDisabled = node.state === 'running' || node.state === 'retrying';
+            return (
+              <tr key={node.id}>
+                <td>
+                  <button type="button" className="task-name-btn" onClick={() => onOpenHistory(node.id)}>
+                    {node.name}
+                  </button>
+                </td>
+                <td>
+                  <StatusBadge state={node.state} />
+                </td>
+                <td>{node.retry_count}</td>
+                <td>
+                  <button
+                    type="button"
+                    className="retry-btn"
+                    disabled={retryDisabled}
+                    onClick={() => onRetry(node.id)}
+                  >
+                    Retry
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

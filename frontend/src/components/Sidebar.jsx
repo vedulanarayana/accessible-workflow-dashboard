@@ -5,17 +5,19 @@ const TABS = [
 
 export default function Sidebar({ activeTab, onSelect }) {
   return (
-    <div className="sidebar">
+    <nav className="sidebar" aria-label="Dashboard sections">
       <div className="sidebar-title">Workflow Dashboard</div>
       {TABS.map((tab) => (
-        <div
+        <button
           key={tab.id}
-          className={`sidebar-item${activeTab === tab.id ? ' active' : ''}`}
+          type="button"
+          className="sidebar-item"
+          aria-current={activeTab === tab.id ? 'page' : undefined}
           onClick={() => onSelect(tab.id)}
         >
           {tab.label}
-        </div>
+        </button>
       ))}
-    </div>
+    </nav>
   );
 }

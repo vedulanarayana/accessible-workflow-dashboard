@@ -38,7 +38,7 @@ await page.evaluate(() => {
 await page.waitForTimeout(300);
 allResults.push(await scan('task-list-with-filter-open'));
 
-writeFileSync(process.argv[2] || 'audit-before.json', JSON.stringify(allResults, null, 2));
+writeFileSync(process.argv[2] || 'audit-result.json', JSON.stringify(allResults, null, 2));
 
 const impactCounts = { critical: 0, serious: 0, moderate: 0, minor: 0 };
 const seenRuleIds = new Set();
